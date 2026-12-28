@@ -87,6 +87,19 @@ select '2019-09-19 08:30:05.123456789 utc-2'::timestamp9;
  2019-09-19 07:30:05.123456789 +0100
 (1 row)
 
+-- Use the local time of day to resolve the UTC offset on transition days.
+select '2024-10-27 03:04:05.123456789'::timestamp9;
+             timestamp9              
+-------------------------------------
+ 2024-10-27 03:04:05.123456789 +0000
+(1 row)
+
+select '2024-10-06 02:30:00.123456789 Australia/Lord_Howe'::timestamp9;
+             timestamp9              
+-------------------------------------
+ 2024-10-05 16:30:00.123456789 +0100
+(1 row)
+
 set timezone to 'UTC-2';
 -- Test that we are able to reject bad inputs.
 select '2022-01-25 00:00:00.123456789 +'::timestamp9;
