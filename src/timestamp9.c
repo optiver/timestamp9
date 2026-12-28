@@ -404,6 +404,9 @@ timestamp9_in(PG_FUNCTION_ARGS)
 			temp_tm.tm_year = tm_.tm_year;
 			temp_tm.tm_mon = tm_.tm_mon;
 			temp_tm.tm_mday = tm_.tm_mday;
+			temp_tm.tm_hour = tm_.tm_hour;
+			temp_tm.tm_min = tm_.tm_min;
+			temp_tm.tm_sec = tm_.tm_sec;
 			if (gmt_offset_str_len != 0)
 			{
 				/* If we have specified the timezone, try to decode it. */

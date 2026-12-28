@@ -25,6 +25,11 @@ select '2019-09-19 08:30:05.123456789'::timestamp9;
 -- Test that we can use various timezones.
 select '2019-09-19 08:30:05.123456789 Europe/London'::timestamp9;
 select '2019-09-19 08:30:05.123456789 utc-2'::timestamp9;
+
+-- Use the local time of day to resolve the UTC offset on transition days.
+select '2024-10-27 03:04:05.123456789'::timestamp9;
+select '2024-10-06 02:30:00.123456789 Australia/Lord_Howe'::timestamp9;
+
 set timezone to 'UTC-2';
 
 -- Test that we are able to reject bad inputs.
