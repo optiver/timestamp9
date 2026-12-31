@@ -30,6 +30,16 @@ set timezone to 'UTC-2';
 -- Test that we are able to reject bad inputs.
 select '2022-01-25 00:00:00.123456789 +'::timestamp9;
 select '2022-01-25 00:00:00.123456789 abcd'::timestamp9;
+-- Out-of-range fields must not be silently rolled over into another date.
+select '2023-02-29 00:00:00.123456789'::timestamp9;
+select '2024-04-31 00:00:00.123456'::timestamp9;
+select '2024-13-01 00:00:00.123456789'::timestamp9;
+select '2024-01-01 25:00:00.123456789'::timestamp9;
+select '2024-01-01 00:60:00.123456789'::timestamp9;
+select '2024-01-01 24:00:00.000000001'::timestamp9;
+-- Leap days and 24:00:00 remain valid.
+select '2024-02-29 00:00:00.123456789'::timestamp9;
+select '2024-01-01 24:00:00.000000000'::timestamp9;
 
 -- Test that we are able to compare timestamp9 values.
 select '2019-09-19'::timestamp9 < '2019-09-20'::timestamp9, greatest('2020-06-06'::timestamp9, '2019-01-01'::timestamp9);
