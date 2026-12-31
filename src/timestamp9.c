@@ -415,6 +415,18 @@ timestamp9_in(PG_FUNCTION_ARGS)
 				gmt_offset = DetermineTimeZoneOffset(&temp_tm, session_timezone);
 			}
 
+			/* timegm() silently normalizes out-of-range fields, so reject them first. */
+			if (tm_.tm_mon < 1 || tm_.tm_mon > MONTHS_PER_YEAR ||
+				tm_.tm_mday < 1 || tm_.tm_mday > day_tab[isleap(tm_.tm_year)][tm_.tm_mon - 1] ||
+				tm_.tm_hour < 0 || tm_.tm_min < 0 || tm_.tm_min >= MINS_PER_HOUR ||
+				tm_.tm_sec < 0 || tm_.tm_sec > SECS_PER_MINUTE ||
+				tm_.tm_hour > HOURS_PER_DAY ||
+				/* like PostgreSQL, allow 24:00:00 but nothing later */
+				(tm_.tm_hour == HOURS_PER_DAY && (tm_.tm_min > 0 || tm_.tm_sec > 0 || ns > 0)))
+				ereport(ERROR,
+						(errcode(ERRCODE_DATETIME_FIELD_OVERFLOW),
+							errmsg("date/time field value out of range: \"%s\"", str)));
+
 			tm_.tm_year -= 1900;
 			tm_.tm_mon--;
 			tt = timegm(&tm_);
